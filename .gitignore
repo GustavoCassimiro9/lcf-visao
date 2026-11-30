@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Chaves da lampada Wi-Fi geradas pelo "tinytuya wizard" (nunca versionar).
+# O normal e ficarem em ~/.config/lcf-visao/, isto e so por garantia.
+devices.json
+snapshot.json
+tinytuya.json
+tuya-raw.json

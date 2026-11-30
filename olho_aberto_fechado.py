@@ -6,9 +6,9 @@ o EAR (Eye Aspect Ratio), que e a razao entre a altura e a largura do olho:
     olho aberto  -> EAR alto  (em torno de 0.25 a 0.35)
     olho fechado -> EAR baixo (abaixo de 0.20)
 
-No Raspberry Pi, um LED ligado no GPIO17 acende depois de 5 s com os olhos
-abertos e apaga depois de 10 s com os olhos fechados ou sem rosto na imagem
-(a ligacao e os tempos estao em led.py).
+A luz acende depois de 5 s com os olhos abertos e apaga depois de 10 s com os
+olhos fechados ou sem rosto na imagem (tempos em led.py). A luz e a lampada
+Wi-Fi, se estiver configurada (ver lampada.py), ou o LED no GPIO17 (ver led.py).
 
 Uso:
     python olho_aberto_fechado.py                               # webcam do PC
@@ -31,6 +31,7 @@ import numpy as np
 from mediapipe.tasks import python as mp_tasks
 from mediapipe.tasks.python import vision
 
+from lampada import criar_lampada
 from led import ControleLed, criar_led
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
@@ -160,8 +161,9 @@ def main():
     if not mostrar:
         print("Sem tela: rodando sem a janela. Use Ctrl+C para sair.")
 
-    led = criar_led()
-    controle = ControleLed(led)
+    # Lampada Wi-Fi se estiver configurada; se nao, o LED da protoboard
+    luz = criar_lampada() or criar_led()
+    controle = ControleLed(luz)
     estado_anterior = None
 
     try:
@@ -226,18 +228,18 @@ def main():
                     estado_anterior = estado
                     print(estado)
 
-                # O LED acende depois de 5 s de olhos abertos e apaga depois de
+                # A luz acende depois de 5 s de olhos abertos e apaga depois de
                 # 10 s de olhos fechados ou sem rosto (tempos em led.py)
                 agora = time.monotonic()
                 if controle.atualizar(estado == "OLHOS ABERTOS", agora):
-                    print(f"LED {'ACESO' if controle.aceso else 'APAGADO'}")
+                    print(f"LUZ {'ACESA' if controle.aceso else 'APAGADA'}")
 
-                texto_led = f"LED {'aceso' if controle.aceso else 'apagado'}"
+                texto_luz = f"Luz {'acesa' if controle.aceso else 'apagada'}"
                 falta = controle.faltam(agora)
                 if falta is not None:
                     acao = "apaga" if controle.aceso else "acende"
-                    texto_led += f" ({acao} em {math.ceil(falta)}s)"
-                cv2.putText(frame, texto_led, (20, 130),
+                    texto_luz += f" ({acao} em {math.ceil(falta)}s)"
+                cv2.putText(frame, texto_luz, (20, 130),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
 
                 if mostrar:
@@ -248,10 +250,10 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        # Apaga o LED e libera o pino e a camera, mesmo saindo com Ctrl+C ou erro
-        if led is not None:
-            led.off()
-            led.close()
+        # Apaga a luz e libera a camera, mesmo saindo com Ctrl+C ou erro
+        if luz is not None:
+            luz.off()
+            luz.close()
         if usar_csi:
             camera.stop()
             camera.close()

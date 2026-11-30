@@ -44,9 +44,10 @@ def criar_led():
 
 
 class ControleLed:
-    """Decide quando o LED acende ou apaga, com os atrasos acima.
+    """Decide quando a luz acende ou apaga, com os atrasos acima.
 
-    O led pode ser None (sem GPIO, no PC): o estado e acompanhado do mesmo jeito.
+    O led pode ser o LED da gpiozero, a Lampada Wi-Fi (lampada.py) ou None
+    (sem nenhuma luz, no PC): o estado e acompanhado do mesmo jeito.
     """
 
     def __init__(self, led):

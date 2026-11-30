@@ -11,3 +11,6 @@ opencv-contrib-python==5.0.0.93; platform_machine != "aarch64"
 # LED na protoboard (so no Raspberry Pi). A lgpio, que acessa o GPIO, e
 # instalada a parte pelo instalar_pi.sh porque pode precisar ser compilada.
 gpiozero==2.0.1; platform_machine == "aarch64"
+
+# Lampada Wi-Fi (Tramontina Smart / Tuya) controlada pela rede local
+tinytuya==1.20.0
