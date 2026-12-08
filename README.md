@@ -126,7 +126,9 @@ O pino 1 fica na ponta da barra de pinos oposta às portas USB. Os pinos ímpare
 |---|---|
 | `Nenhuma lampada configurada` | Faça o passo 2.3 (`configurar-lampada`). |
 | `Lampada: nao consegui acender (...)` | Confira se o interruptor está ligado e se a lâmpada e o Raspberry estão no mesmo Wi-Fi. O programa continua tentando sozinho. |
-| `Procurando a lampada ... na rede` demora ou falha | O IP da lâmpada mudou ou ela está fora da rede. Rode `configurar-lampada` de novo (responda `Y` para os dados existentes). |
+| `nao achei a lampada nesta rede Wi-Fi` | A lâmpada não está no mesmo Wi-Fi do Raspberry. Abra o Smart Life: se ela aparece offline, faça a linha abaixo. |
+| Trocou de rede Wi-Fi (outro roteador, outra senha, outro lugar) | A lâmpada não muda de rede sozinha. Remova ela do Smart Life e pareie de novo já na rede nova (passo 2.1). Depois, com o Raspberry nessa mesma rede, rode `configurar-lampada` de novo (responda `Y` para os dados existentes) e `testar-lampada`. |
+| `configurar-lampada` termina com `0 device IP addresses found` | O Raspberry e a lâmpada não estão na mesma rede, ou a rede bloqueia a comunicação entre aparelhos (comum em Wi-Fi de faculdade, empresa ou visitante). Use o roteador de casa ou o roteador do celular em 2,4 GHz. |
 | O assistente não acha nenhum dispositivo | O QR code do passo 2.2 não foi lido, ou o Data Center do projeto é diferente do da conta do Smart Life. |
 | A lâmpada foi pareada de novo no app | A chave muda: rode `configurar-lampada` de novo. |
 | A luz troca demais ou de menos | Ajuste `LIMIAR_EAR` (veja Ajustes). |

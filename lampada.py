@@ -121,11 +121,17 @@ class Lampada:
         disp = self._dispositivo
         if not disp["ip"]:
             print(f"Procurando a lampada '{self.nome}' na rede...")
-        d = tinytuya.BulbDevice(
-            disp["id"], address=disp["ip"] or "Auto", local_key=disp["key"],
-            version=disp["versao"], connection_timeout=3,
-            connection_retry_limit=1, connection_retry_delay=1,
-        )
+        try:
+            d = tinytuya.BulbDevice(
+                disp["id"], address=disp["ip"] or "Auto", local_key=disp["key"],
+                version=disp["versao"], connection_timeout=3,
+                connection_retry_limit=1, connection_retry_delay=1,
+            )
+        except RuntimeError:
+            if disp["ip"]:
+                raise
+            # Erro da busca automatica: a lampada nao respondeu na rede
+            raise RuntimeError("nao achei a lampada nesta rede Wi-Fi") from None
         print(f"Lampada '{self.nome}' em {d.address} (protocolo {d.version}).")
         return d
 
@@ -142,7 +148,10 @@ class Lampada:
             print(f"Lampada: nao consegui {acao} ({resposta['Error']}).{depois}")
             if self._d is not None:
                 self._d.close()
-            self._d = None  # reconecta (e procura o IP de novo, se mudou) na proxima
+            self._d = None  # reconecta na proxima tentativa
+            # O IP salvo pelo wizard pode ter mudado (o roteador trocou o IP ou a
+            # rede Wi-Fi e outra): daqui em diante procura a lampada na rede
+            self._dispositivo["ip"] = self._dispositivo["versao"] = None
             return False
         return True
 
