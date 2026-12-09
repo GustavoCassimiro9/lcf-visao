@@ -17,9 +17,11 @@ Uso:
 
 Pressione 'q' ou ESC para sair. Sem tela (por SSH, por exemplo) roda sem a
 janela, mostrando o estado so no LED e no terminal; nesse caso saia com Ctrl+C.
+No Raspberry, o botao (botao.py) abre e fecha este programa, sem a janela.
 """
 import math
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -117,6 +119,8 @@ def tem_tela():
 
 
 def main():
+    # Encerrado de fora (SIGTERM) sai do mesmo jeito que com Ctrl+C: apagando a luz
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     baixar_modelo()
 
     opcoes = vision.FaceLandmarkerOptions(

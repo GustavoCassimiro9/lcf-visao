@@ -8,12 +8,15 @@ Detecta pela câmera se os olhos estão abertos ou fechados (MediaPipe) e contro
 
 A luz é uma **lâmpada Wi-Fi Tramontina Smart** (plataforma Tuya), controlada pela rede local. Se a lâmpada não estiver configurada, o projeto usa um **LED na protoboard** no lugar.
 
+Um **botão** ligado ao Raspberry liga e desliga a detecção: apertou, começa; apertou de novo, para e apaga a luz.
+
 ## O que precisa
 
 - Raspberry Pi 3 (ou mais novo) com **Raspberry Pi OS 64 bits**, ligado na internet
 - Câmera conectada no conector de câmera (CSI) do Raspberry
 - Lâmpada Tramontina Smart na **mesma rede Wi-Fi** do Raspberry (a lâmpada só funciona em 2,4 GHz)
 - Celular com o app **Smart Life** (Android ou iPhone)
+- 1 botão de pressão (push button) e 2 jumpers fêmea-macho
 
 ## 1. Instalar no Raspberry
 
@@ -27,8 +30,9 @@ Demora alguns minutos e pode pedir a senha do Raspberry. O script:
 
 1. apaga qualquer instalação anterior (a configuração da lâmpada é mantida);
 2. instala os pacotes do sistema e o Python 3.12 com as bibliotecas;
-3. libera o acesso ao GPIO (para o LED);
-4. se a lâmpada já estiver configurada, pisca ela para testar; se não, mostra como ligar o LED.
+3. libera o acesso ao GPIO (para o LED e o botão);
+4. se a lâmpada já estiver configurada, pisca ela para testar; se não, mostra como ligar o LED;
+5. mostra como ligar o botão, testa e deixa ele funcionando sempre que o Raspberry ligar.
 
 Pode rodar de novo sempre que quiser atualizar: cada vez instala do zero.
 
@@ -82,30 +86,42 @@ A configuração fica em `~/.config/lcf-visao/`, só para esse usuário do Raspb
 
 A lâmpada deve piscar 3 vezes.
 
-## 3. Usar
+## 3. Ligar o botão
 
-```bash
-~/lcf-visao/rodar_pi.sh
+```
+pino 13 (GPIO27) --jumper--> botão --jumper--> pino 14 (GND)
 ```
 
-- Na área de trabalho do Raspberry abre uma janela com a câmera, o estado dos olhos e da luz (por exemplo `Luz apagada (acende em 3s)`). Saia com `q` ou `Esc`.
-- Por SSH roda sem janela e mostra o estado no terminal. Saia com `Ctrl+C`.
-- Ao sair, a luz apaga.
+Não precisa de resistor (o Raspberry tem um interno). O pino 13 é o 7º da fileira de dentro (a dos ímpares) e o pino 14 fica do lado dele, na fileira da beirada. Se o botão tiver 4 perninhas, use duas em diagonal.
+
+Teste com `~/lcf-visao/rodar_pi.sh testar-botao`: cada aperto aparece na tela como `Apertou` e `Soltou`.
+
+## 4. Usar
+
+- **Aperte o botão** para ligar o detector. Ele leva alguns segundos para abrir a câmera; depois a luz acende com 5 s de olhos abertos.
+- **Aperte de novo** para desligar: a luz apaga e a câmera é liberada.
+- O botão funciona assim que o Raspberry liga, sem teclado, tela ou SSH. Ligado pelo botão, o detector roda **sem a janela da câmera**.
+- Para ver o que está acontecendo (apertos, estado dos olhos, luz): `~/lcf-visao/rodar_pi.sh ver-log`.
 
 **O interruptor da lâmpada precisa ficar sempre ligado**: desligado, ela fica sem energia e não recebe comando.
 
+Para testar sem o botão e **com a janela da câmera**, rode `~/lcf-visao/rodar_pi.sh` na área de trabalho do Raspberry (saia com `q` ou `Esc`; por SSH roda sem janela, saia com `Ctrl+C`). Antes, desligue o detector no botão: os dois não conseguem usar a câmera ao mesmo tempo.
+
 | Comando | O que faz |
 |---|---|
-| `~/lcf-visao/rodar_pi.sh` | roda o detector |
+| `~/lcf-visao/rodar_pi.sh ver-log` | acompanha o botão e o detector |
+| `~/lcf-visao/rodar_pi.sh testar-botao` | mostra cada aperto do botão |
 | `~/lcf-visao/rodar_pi.sh configurar-lampada` | pega a chave da lâmpada (passo 2.3) |
 | `~/lcf-visao/rodar_pi.sh testar-lampada` | pisca a lâmpada 3 vezes |
 | `~/lcf-visao/rodar_pi.sh testar-led` | pisca o LED 5 vezes |
+| `~/lcf-visao/rodar_pi.sh` | roda o detector sem o botão, com a janela |
 
 ## Ajustes
 
 - **Tempos**: no começo de `led.py`, `ATRASO_LIGAR = 5.0`, `ATRASO_DESLIGAR = 10.0` e `TOLERANCIA = 1.0` (segundos).
 - **Mais de uma lâmpada na conta**: escolha pelo nome do app, `LAMPADA="Nome no app" ~/lcf-visao/rodar_pi.sh`.
 - **Sensibilidade do olho**: `LIMIAR_EAR` em `olho_aberto_fechado.py`. O valor `EAR` aparece na janela: olho aberto fica em torno de 0,25 a 0,35.
+- **Outro pino para o botão**: reinstale passando o GPIO, por exemplo `curl -fsSL https://raw.githubusercontent.com/GustavoCassimiro9/lcf-visao/main/instalar_pi.sh | BOTAO_GPIO=22 bash`.
 
 ## Usar um LED em vez da lâmpada
 
@@ -133,3 +149,5 @@ O pino 1 fica na ponta da barra de pinos oposta às portas USB. Os pinos ímpare
 | A lâmpada foi pareada de novo no app | A chave muda: rode `configurar-lampada` de novo. |
 | A luz troca demais ou de menos | Ajuste `LIMIAR_EAR` (veja Ajustes). |
 | O LED não acende no `testar-led` | Confira a perna longa do lado do resistor, os pinos 9 e 11 e o resistor. |
+| Aperto o botão e nada acontece | Rode `testar-botao`: se não aparecer `Apertou`, confira os jumpers nos pinos 13 e 14. Se aparecer, veja o `ver-log`. |
+| `O detector ja esta rodando (ligado pelo botao)` | Aperte o botão para desligar o detector antes de rodar o `rodar_pi.sh`. |
